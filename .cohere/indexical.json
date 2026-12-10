@@ -1,0 +1,32 @@
+{
+  "schema": "searillion/indexical@1",
+  "note": "The one declared place for every 'current version' a finding depends on. To move to a new current version: edit `current`, run `python scripts/indexical.py check`, merge, and let the indexical-rerun workflow append a ledger row. Recorded findings are never edited; the ledger only grows.",
+  "current": {
+    "python": "3.12",
+    "graphillion": "2.1",
+    "runner": "blacksmith-2vcpu-ubuntu-2404",
+    "actions_node_runtime": "node24",
+    "actions": {
+      "actions/checkout": "v6",
+      "actions/setup-python": "v6",
+      "actions/upload-artifact": "v6",
+      "actions/download-artifact": "v6"
+    }
+  },
+  "baselines": {
+    "python": ["3.11"],
+    "graphillion": ["1.11.post1", "1.10"]
+  },
+  "latest": {
+    "python": "3.x",
+    "graphillion": "latest release on PyPI"
+  },
+  "limit_seconds": 30,
+  "reference_frontiers": {
+    "function-build": {"largest_completed_n": 18, "smallest_bounded_n": 19, "source": "R4"},
+    "compose-functions": {"largest_completed_n": 9, "smallest_bounded_n": 10, "source": "R13"},
+    "compose-bijections": {"largest_completed_n": 8, "smallest_bounded_n": 9, "source": "R15"},
+    "compose-unrestricted": {"largest_completed_n": 4, "smallest_bounded_n": 5, "source": "R15"},
+    "compose-functions-delayed-graft": {"largest_completed_n": 5, "smallest_bounded_n": 6, "source": "R11, R13"}
+  }
+}

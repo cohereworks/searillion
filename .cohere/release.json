@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "classification": "experiment-with-product",
+  "candidate": "0.1.0-rc.1",
+  "delivery": "undecided",
+  "license": {
+    "status": "undecided",
+    "spdx": null,
+    "file": null,
+    "note": "Owner decision. Use an SPDX identifier, or LicenseRef-Proprietary for a private license."
+  }
+}
