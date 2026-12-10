@@ -89,9 +89,10 @@ while the decisions are open.
 
 ### CI evidence
 
-On commit `07f5284` of this branch (the last commit before this section
-was written; the commit that adds this section changes only `RELEASE.md`
-and one row of the `LABBOOK.md` register):
+On commit `07f5284` of this branch. The commits after it change
+documentation only (`RELEASE.md`, one row of the `LABBOOK.md` register,
+and one addendum in L002); phase0 was confirmed green on the branch head
+as well, as stated in the hand-off report:
 
 | Workflow | Trigger | Run | Conclusion |
 | --- | --- | --- | --- |

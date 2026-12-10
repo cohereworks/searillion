@@ -162,6 +162,17 @@ row-elimination composition, 2 delayed-graft, 1 single-edge, 4 node
 traces). The count was a writing error made before the first run; the
 suite was not changed.
 
+### 2026-12-10: what ran before the hypotheses were written
+
+For exactness about "before the first run": one `--smoke` invocation of
+the suite (function build n=4, composition n=3, one n=3 node trace) was
+executed while the apparatus was being written, before the hypothesis
+section existed. It probes no frontier size and its row was discarded.
+No full-suite probe ran on any machine before the hypotheses were
+written; the local full run started immediately after, and the
+preregistration commit (`1931d47`) was made while that run was in
+progress, before it produced a row.
+
 ### 2026-12-10: ledger row 1, local container
 
 First row, recorded 2026-12-10T21:09:39Z on the development container:
