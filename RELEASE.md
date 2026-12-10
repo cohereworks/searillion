@@ -87,11 +87,57 @@ sync, and generated section current); `python scripts/license_gate.py`
 exited 1 with "DELIVERY BLOCKED: OWNER DECISION REQUIRED", as required
 while the decisions are open.
 
-CI results for the pushed branch are recorded in the next section.
-
 ### CI evidence
 
-Pending: recorded after the first push of this branch.
+On commit `07f5284` of this branch (the last commit before this section
+was written; the commit that adds this section changes only `RELEASE.md`
+and one row of the `LABBOOK.md` register):
+
+| Workflow | Trigger | Run | Conclusion |
+| --- | --- | --- | --- |
+| phase0 (`scripts/gates.sh` on Python 3.11 and 3.12 × Graphillion 1.10, 1.11.post1, 2.1) | push | [48652328127](https://github.com/cohereworks/searillion/actions/runs/48652328127) | success, 6 of 6 cells |
+| phase1-relations | dispatch | [48652360284](https://github.com/cohereworks/searillion/actions/runs/48652360284) | success |
+| structured-relations | dispatch | [48652368383](https://github.com/cohereworks/searillion/actions/runs/48652368383) | success |
+| function-ordering | dispatch | [48652352900](https://github.com/cohereworks/searillion/actions/runs/48652352900) | success |
+| function-frontier | dispatch | [48652348262](https://github.com/cohereworks/searillion/actions/runs/48652348262) | success |
+| joint-functions | dispatch | [48652356837](https://github.com/cohereworks/searillion/actions/runs/48652356837) | success |
+| existential-projection | dispatch | [48652342734](https://github.com/cohereworks/searillion/actions/runs/48652342734) | success |
+| relational-composition | dispatch | [48652364048](https://github.com/cohereworks/searillion/actions/runs/48652364048) | success |
+| composition-ordering | dispatch | [48652337975](https://github.com/cohereworks/searillion/actions/runs/48652337975) | success |
+| composition-graft | dispatch | [48652333331](https://github.com/cohereworks/searillion/actions/runs/48652333331) | success |
+| composition-families | dispatch | [48652329158](https://github.com/cohereworks/searillion/actions/runs/48652329158) | success |
+| composition-bijection-diagnostics | dispatch | [48652325144](https://github.com/cohereworks/searillion/actions/runs/48652325144) | success |
+
+The eleven dispatched workflows normally run on pull requests. No pull
+request was opened, so each was dispatched manually against this branch;
+"success" for the bounded-benchmark workflows means their
+correctness-or-resource-bound contract held, as in R13–R17.
+
+The `indexical-rerun` workflow ran twice on earlier commits of this
+branch and produced ledger rows 2 and 3:
+[48649481786](https://github.com/cohereworks/searillion/actions/runs/48649481786)
+(push, declared versions, commit `bd0a496`) and
+[48650629155](https://github.com/cohereworks/searillion/actions/runs/48650629155)
+(dispatch, `target=latest`, commit `b3d064a`). Both succeeded, including
+the `record` job's append, render, and check steps in dry-run mode.
+
+One CI failure occurred and was fixed: the first push (`bd0a496`) failed
+the three Python 3.12 cells of phase0 because the demo animation's
+keyframe percentages depended on float `sum()`, which rounds differently
+from Python 3.12 on. Timing is now integer arithmetic (`b3d064a`).
+
+**Not verified in CI:**
+
+- `release.yml` has never run. It triggers only on a `v*` tag or a manual
+  dispatch, and GitHub refuses to dispatch a workflow that does not yet
+  exist on the default branch (HTTP 404). Its `gates` job runs the same
+  `scripts/gates.sh` that phase0 ran green, and its `owner-decisions` job
+  runs the gate command confirmed locally to exit 1; the job wiring
+  itself is unexercised until the branch is merged.
+- The `record` job's final step (push a branch with the appended ledger)
+  runs only on `main` and has not been exercised.
+- The monthly schedule has not fired; scheduled workflows run only from
+  the default branch.
 
 ## Stop condition
 
