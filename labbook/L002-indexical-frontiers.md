@@ -215,3 +215,130 @@ Row-boundary nodes at n=8: 9,216, 29,696, 58,368, 72,704, 58,368,
   19.3 s. A 4.5× slowdown at n=16 next to a 1.3× slowdown at n=18 is not
   a property of the CPU; it is contention on a shared host during one
   run. This is the "one run per environment" limit, observed.
+
+### 2026-12-10: ledger row 2, first CI row on the declared versions
+
+Recorded 2026-12-10T21:21:00Z by the `indexical-rerun` workflow,
+[run 48649481786](https://github.com/cohereworks/searillion/actions/runs/48649481786),
+at commit `bd0a496`: Python 3.12.14, Graphillion 2.1, runner
+`blacksmith-2vcpu-ubuntu-2404` (AMD EPYC, 2 cores, 7.65 GiB, image
+`ubuntu24/20260819_203438`, Linux 6.6.141). The raw row is the workflow
+artifact `indexical-row-declared`; it was appended to the ledger
+unchanged. The R-series reference numbers below come from GitHub-hosted
+`ubuntu-latest` runners, so this row changes the runner and nothing else
+that is declared.
+
+| Probe | Classification | Key time (s) | Reference (s) | Peak RSS (KiB) |
+| --- | --- | ---: | ---: | ---: |
+| function-order as-is n=10 | completed | 0.015 | 0.0235 (R2) | 25,720 |
+| function-order greedy n=10 | completed | 4.101 | 3.09 (R2) | 710,976 |
+| function-build n=16 | completed | 3.104 | 3.60 (R3) | 406,236 |
+| function-build n=18 | completed | 18.756 | 19.30 (R4) | 1,801,720 |
+| function-build n=19 | resource_bound | – | bounded (R4) | – |
+| compose-functions n=8 | completed | 5.414 | 2.890 (R13) | 400,408 |
+| compose-functions n=9 | completed | 23.086 | 12.442 (R13) | 1,498,576 |
+| compose-functions n=10 | resource_bound at row 5/10 | – | bounded at row 6/10 (R13) | 1,591,112 |
+| compose-bijections n=8 | completed | 8.791 | 7.553 (R15) | 805,440 |
+| compose-bijections n=9 | resource_bound at row 4/9 | – | bounded at row 4/9 (R15) | 1,559,736 |
+| compose-unrestricted n=4 | completed | 2.576 | 1.019 (R15) | 213,136 |
+| compose-unrestricted n=5 | resource_bound at row 1/5 | – | bounded at row 1/5 (R15) | 121,452 |
+| delayed-graft functions n=5 | completed | 2.004 | 1.190 (R13) | 216,072 |
+| delayed-graft functions n=6 | resource_bound | – | bounded (R13) | 24,448 |
+| compose-single-edge n=12 | completed | 0.133 | 0.132 (R15) | 37,436 |
+| bijection node trace n=5 | completed | 0.032 | 0.029 (R17) | 27,644 |
+| bijection node trace n=6 | completed | 0.125 | 0.086 (R17) | 48,584 |
+| bijection node trace n=7 | completed | 1.118 | 1.048 (R17) | 210,040 |
+| bijection node trace n=8 | completed | 9.436 | 7.573 (R17) | 809,844 |
+
+All 14 completed probes passed their exact oracle or closed-form count,
+and all four node traces match the formula at every checkpoint.
+
+**Against the hypotheses:**
+
+- **H1 held** on both rows. Peak RSS for the composition probes is within
+  about 2% of the R-series values on three different machines (for
+  example n=8 bijections: 803,812 KiB in R15, 805,768 KiB local,
+  805,440 KiB here), which fits memory being set by the construction.
+  One more data point came from ordinary CI rather than the suite: the
+  n=3 smoke trace asserted in `tests/test_indexical.py` (48, 48, 24
+  nodes) passed on Graphillion 1.10, 1.11.post1, and 2.1 under Python
+  3.11 and 3.12 ([phase0 run 48650256201](https://github.com/cohereworks/searillion/actions/runs/48650256201)).
+  That is one tiny size on older versions, not the n=5–8 traces.
+- **H2 held** on both rows: all five frontier pairs are unchanged. It
+  held with less room than expected. Row elimination on total functions
+  at n=9 took 23.1 s of the 30 s bound on the Blacksmith runner against
+  12.4 s on the GitHub-hosted runner of R13, so the preregistered guess
+  that function build was "the most exposed" pair was wrong for this
+  runner: function build n=18 was slightly *faster* (18.8 s against
+  19.3 s), and composition at n=9 is now the pair closest to flipping.
+- **H3 held on this row.** Ordering contrast 266× (4.101 s ÷ 0.015 s);
+  bijections n=8 slower than total functions n=8 (8.79 s against
+  5.41 s). The gap between them was 1.6× here against 2.6× in R13/R15
+  (see row 3 below before reading anything into that).
+
+**What a reader should infer.** Exact outputs, oracle outcomes, node
+profiles, and peak memory carried over unchanged. Frontier *positions*
+carried over in two single runs. Times did not carry over, and they did
+not move uniformly: on this runner, five of the six composition workloads are between 1.2× and 2.5× slower
+than the R-series record (single-edge is unchanged) while function-family
+construction is the same or faster. A single "this runner is x times slower" factor does not describe
+the change, so R-series ratios between *different kinds* of workload
+(for example "bijections cost 2.6× functions at n=8") are
+runner-specific and should be quoted with their environment.
+
+**What a reader must not infer.** That the frontiers are stable: two
+single runs cannot show that, and n=9 composition has a 23% margin on
+the declared runner. That the times above are the runner's speed: each
+is one execution. Residue OR-10 holds the repetition experiment.
+
+### 2026-12-10: ledger row 3, first "latest" row
+
+Recorded 2026-12-10T21:29:05Z by a manual dispatch of `indexical-rerun`
+with `target=latest`,
+[run 48650629155](https://github.com/cohereworks/searillion/actions/runs/48650629155),
+at commit `b3d064a`: the newest Python 3 the runner offered was
+**3.14.7**; the newest Graphillion on PyPI was still **2.1**. Same runner
+class as row 2 (`blacksmith-2vcpu-ubuntu-2404`, AMD EPYC, 2 cores), a
+different runner instance. Artifact `indexical-row-latest`, appended
+unchanged.
+
+| Probe | Row 2, Python 3.12.14 (s) | Row 3, Python 3.14.7 (s) |
+| --- | ---: | ---: |
+| function-order as-is n=10 | 0.015 | 0.013 |
+| function-order greedy n=10 | 4.101 | 4.493 |
+| function-build n=16 | 3.104 | 4.445 |
+| function-build n=18 | 18.756 | 21.833 |
+| compose-functions n=8 | 5.414 | 4.140 |
+| compose-functions n=9 | 23.086 | 20.387 |
+| compose-bijections n=8 | 8.791 | 13.443 |
+| compose-unrestricted n=4 | 2.576 | 2.568 |
+| delayed-graft functions n=5 | 2.004 | 2.657 |
+| compose-single-edge n=12 | 0.133 | 0.174 |
+| bijection node trace n=8 | 9.436 | 12.527 |
+
+The same five probes hit the bound, at the same rows except
+compose-functions n=10 (row 4 of 10 here, row 5 in row 2). All 14
+completed probes passed their oracle or closed-form count; all four node
+traces match the formula.
+
+- **H1, H2, H3 held on this row too** (ordering contrast 339×;
+  bijections n=8 slower than functions n=8, 13.44 s against 4.14 s).
+- **Graphillion drift is still unmeasured.** No Graphillion newer than
+  2.1 exists to run, so H1's question about the node diagnostic on a
+  *newer* Graphillion remains open. Python moved two minor versions
+  (3.12 → 3.14) with no change in any exact output or frontier position.
+- **Run-to-run spread is as large as the differences being measured.**
+  Rows 2 and 3 share runner class and Graphillion version, and the same
+  probe differs by up to 1.5× between them in both directions
+  (bijections n=8 slower by 1.53×, functions n=8 faster by 1.31×). With
+  one run each, that spread cannot be divided between Python version,
+  runner instance, and noise. The narrowing of the bijection/function
+  gap noted under row 2 (1.6×) is 3.2× on this row, so that remark does
+  not survive a second run and should not be quoted.
+
+**Standing after three rows.** No falsifier of H1 or H2 has been
+observed. One H3 prediction (ordering contrast above 100×) failed on the
+shared local host and held on both CI rows. The frontier pairs are the
+part of the R-series record that has so far been portable across a
+runner change and a Python change; individual timings and ratios between
+workloads have not.

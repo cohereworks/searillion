@@ -184,19 +184,33 @@ but the node count is a retained-checkpoint count from an internal
 serialization format, not a transient peak, and the coefficient is an
 empirical fit at four sizes, not a theorem (OR-1).
 
-### 8. Frontier positions held on the first re-measurements; times did not
+### 8. Frontier positions and exact outputs carried over to new environments; timings did not
 
-[L002](../labbook/L002-indexical-frontiers.md) re-ran the frontier probes
-through the unmodified experiment runners on environments other than the
-one the R-series used. The observed rows, including which frontier pairs
-held and which timings moved, are in the generated
-[Indexical ledger](#indexical-ledger-generated) section below and in
-L002's addenda. Counts, family-equality oracles, and the bijection node
-profile are properties of the construction and reproduced exactly in
-every recorded row. Seconds and megabytes are properties of the
-environment.
+[L002](../labbook/L002-indexical-frontiers.md), preregistered before any
+run, re-measured the frontier probes through the unmodified experiment
+runners on three environments other than the one the R-series used: a
+local container (Python 3.10), the declared CI runner (Blacksmith, Python
+3.12), and the same runner class with the newest Python available
+(3.14). Graphillion was 2.1 in all three; no newer release exists.
 
-*Evidence:* L002 and the ledger. One run per environment (OR-10).
+- All five frontier pairs were unchanged in all three rows.
+- Every completed probe passed its exact oracle or closed-form count, the
+  bijection node profile matched the formula at every checkpoint, and
+  peak RSS for the composition probes stayed within about 2% of the
+  R-series values.
+- Timings moved, and not uniformly. On the declared runner, composition
+  of total functions at n=9 took 23.1 s of the 30 s bound against 12.4 s
+  in R13, while function-family construction at n=18 took 18.8 s against
+  19.3 s. Two CI rows on the same runner class differed from each other
+  by up to 1.5× on the same probe, in both directions.
+
+*Evidence:* L002; ledger rows 1–3 in the generated section below.
+Reproduced for exact outputs and frontier positions (two independent CI
+runs plus one local run); exact output verified. *Limit:* one run per
+environment, so run-to-run spread, Python version, and runner instance
+are not separated, and a frontier with a 23% margin can flip on noise
+(OR-10). The effect of a newer Graphillion is unmeasured because none
+exists yet; the scheduled rerun will record it when one does.
 
 ## Negative and adverse results
 
@@ -290,6 +304,8 @@ This section is generated from [`experiments/ledger/indexical.jsonl`](../experim
 | Row | Recorded (UTC) | Version set | Python | Graphillion | Where | Evidence |
 | ---: | --- | --- | --- | --- | --- | --- |
 | 1 | 2026-12-10T21:09:39Z | local | 3.10.20 | 2.1 | local, Intel(R) Xeon(R) Processor @ 2.10GHz, 4 cores | local run |
+| 2 | 2026-12-10T21:21:00Z | declared | 3.12.14 | 2.1 | CI `blacksmith-2vcpu-ubuntu-2404`, AMD EPYC, 2 cores | [run 48649481786](https://github.com/cohereworks/searillion/actions/runs/48649481786) |
+| 3 | 2026-12-10T21:29:05Z | latest | 3.14.7 | 2.1 | CI `blacksmith-2vcpu-ubuntu-2404`, AMD EPYC, 2 cores | [run 48650629155](https://github.com/cohereworks/searillion/actions/runs/48650629155) |
 
 ### Frontier positions under the time bound
 
@@ -299,17 +315,21 @@ Each cell is *largest n completed → smallest n that hit the bound* among the s
 | ---: | --- | --- | --- | --- | --- |
 | recorded reference | 18 → 19 (R4) | 9 → 10 (R13) | 8 → 9 (R15) | 4 → 5 (R15) | 5 → 6 (R11, R13) |
 | 1 | 18 → 19 | 9 → 10 | 8 → 9 | 4 → 5 | 5 → 6 |
+| 2 | 18 → 19 | 9 → 10 | 8 → 9 | 4 → 5 | 5 → 6 |
+| 3 | 18 → 19 | 9 → 10 | 8 → 9 | 4 → 5 | 5 → 6 |
 
 ### Structural checks and ratios
 
 | Row | Completed probes with exact oracle or closed-form count | Bijection node formula, n=5–8 | Greedy ÷ as-is build, n=10 | Bijections n=8 (s) | Functions n=8 (s) | Function build n=18 (s) | Functions n=9 (s) |
 | ---: | --- | --- | ---: | ---: | ---: | ---: | ---: |
 | 1 | 14 of 14 | 4 of 4 traces match | 35× | 10.983 | 4.234 | 24.855 | 20.242 |
+| 2 | 14 of 14 | 4 of 4 traces match | 266× | 8.791 | 5.414 | 18.756 | 23.086 |
+| 3 | 14 of 14 | 4 of 4 traces match | 339× | 13.443 | 4.140 | 21.833 | 20.387 |
 
 Composition times are constraint construction only (factor builds and final projection excluded), as in R13–R17. A dash means the probe hit the bound before that phase finished.
 
 ### Drift against the declared versions
 
-No `latest` row has been recorded yet, so drift between the declared versions and the newest available Python and Graphillion is **not measured**. The scheduled workflow records it.
+Newest `latest` row (row 3, 2026-12-10T21:29:05Z): Python 3.14.7, Graphillion 2.1. Python is ahead of the declared version. Graphillion matches the declared version.
 
 <!-- END GENERATED: indexical-ledger -->

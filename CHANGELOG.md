@@ -40,7 +40,8 @@ from the previous commit on `main` only in its version string.
   `indexical-rerun` workflow runs monthly, on dispatch, and when the
   declared file changes.
 - **L002** lab-book entry: preregistered re-measurement of the recorded
-  frontiers on changed environments, with the first rows.
+  frontiers on changed environments, with the first three ledger rows
+  (one local, two CI: declared versions and newest Python).
 - **Release gating**: `scripts/gates.sh` (every technical gate),
   `scripts/license_gate.py` and `.cohere/release.json` (owner decisions),
   `.github/workflows/release.yml` (technical gates, then the
