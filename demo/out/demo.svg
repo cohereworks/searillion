@@ -1,0 +1,197 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" role="img">
+<title>Searillion 0.1.0-rc.1: finite relation families over ZDDs, the full implemented feature set</title>
+<style>svg{font-family:'DejaVu Sans Mono','Menlo','Consolas',monospace}.bg{fill:#0f1419}.bar{fill:#1c2530}.term{fill:#e6e1cf;font-size:15px}.cmd{fill:#b8cc52;font-size:15px}.title{fill:#8a9199;font-size:14px}.cap{fill:#ffffff;font-size:17px;font-family:'DejaVu Sans','Helvetica','Arial',sans-serif}.capbg{fill:#14304a}.scene{opacity:0}.prog{fill:#36a3d9;transform-origin:0 0;animation:prog 215.70000000000002s linear infinite}@keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}@keyframes s0{0.000%,5.321%{opacity:1}5.331%,100%{opacity:0}}#s0{animation:s0 215.70000000000002s step-end infinite}@keyframes s1{0%,5.321%{opacity:0}5.331%,14.408%{opacity:1}14.418%,100%{opacity:0}}#s1{animation:s1 215.70000000000002s step-end infinite}@keyframes s2{0%,14.408%{opacity:0}14.418%,20.435%{opacity:1}20.445%,100%{opacity:0}}#s2{animation:s2 215.70000000000002s step-end infinite}@keyframes s3{0%,20.435%{opacity:0}20.445%,26.323%{opacity:1}26.333%,100%{opacity:0}}#s3{animation:s3 215.70000000000002s step-end infinite}@keyframes s4{0%,26.323%{opacity:0}26.333%,33.787%{opacity:1}33.797%,100%{opacity:0}}#s4{animation:s4 215.70000000000002s step-end infinite}@keyframes s5{0%,33.787%{opacity:0}33.797%,40.185%{opacity:1}40.195%,100%{opacity:0}}#s5{animation:s5 215.70000000000002s step-end infinite}@keyframes s6{0%,40.185%{opacity:0}40.195%,46.768%{opacity:1}46.778%,100%{opacity:0}}#s6{animation:s6 215.70000000000002s step-end infinite}@keyframes s7{0%,46.768%{opacity:0}46.778%,54.047%{opacity:1}54.057%,100%{opacity:0}}#s7{animation:s7 215.70000000000002s step-end infinite}@keyframes s8{0%,54.047%{opacity:0}54.057%,61.001%{opacity:1}61.011%,100%{opacity:0}}#s8{animation:s8 215.70000000000002s step-end infinite}@keyframes s9{0%,61.001%{opacity:0}61.011%,69.531%{opacity:1}69.541%,100%{opacity:0}}#s9{animation:s9 215.70000000000002s step-end infinite}@keyframes s10{0%,69.531%{opacity:0}69.541%,76.300%{opacity:1}76.310%,100%{opacity:0}}#s10{animation:s10 215.70000000000002s step-end infinite}@keyframes s11{0%,76.300%{opacity:0}76.310%,84.135%{opacity:1}84.145%,100%{opacity:0}}#s11{animation:s11 215.70000000000002s step-end infinite}@keyframes s12{0%,84.135%{opacity:0}84.145%,91.784%{opacity:1}91.794%,100%{opacity:0}}#s12{animation:s12 215.70000000000002s step-end infinite}@keyframes s13{0%,91.784%{opacity:0}91.794%,99.990%{opacity:1}100.000%,100%{opacity:0}}#s13{animation:s13 215.70000000000002s step-end infinite}</style>
+<rect class="bg" width="1280" height="720"/>
+<rect class="bar" width="1280" height="46"/>
+<g id="s0" class="scene">
+<text class="title" x="24" y="30">Scene 1 of 14 · carriers</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py carriers</text>
+<text class="term" x="24" y="98" xml:space="preserve">Carrier A with elements [&#x27;a0&#x27;, &#x27;a1&#x27;, &#x27;a2&#x27;]</text>
+<text class="term" x="24" y="120" xml:space="preserve">duplicate elements rejected: ValueError: carrier elements must be unique</text>
+<rect class="capbg" x="0" y="626" width="1280" height="80"/>
+<text class="cap" x="24" y="658">Everything starts from finite carriers: named, ordered sets of distinct elements. A carrier with a repeated element is</text>
+<text class="cap" x="24" y="684">rejected, because relation atoms are indexed by element.</text>
+</g>
+<g id="s1" class="scene">
+<text class="title" x="24" y="30">Scene 2 of 14 · relation-families</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py relation-families</text>
+<text class="term" x="24" y="98" xml:space="preserve">atoms in A x B: 4</text>
+<text class="term" x="24" y="120" xml:space="preserve">all relations (the power set of A x B): 16  (2^atoms = 16)</text>
+<text class="term" x="24" y="142" xml:space="preserve">empty family: 0 relations; len() works on small families: 6</text>
+<text class="term" x="24" y="164" xml:space="preserve">relations with exactly 0 pairs: 1  (binomial oracle 1)</text>
+<text class="term" x="24" y="186" xml:space="preserve">relations with exactly 1 pairs: 4  (binomial oracle 4)</text>
+<text class="term" x="24" y="208" xml:space="preserve">relations with exactly 2 pairs: 6  (binomial oracle 6)</text>
+<text class="term" x="24" y="230" xml:space="preserve">relations with exactly 3 pairs: 4  (binomial oracle 4)</text>
+<text class="term" x="24" y="252" xml:space="preserve">relations with exactly 4 pairs: 1  (binomial oracle 1)</text>
+<text class="term" x="24" y="274" xml:space="preserve">explicit family round trip:</text>
+<text class="term" x="24" y="296" xml:space="preserve">  {a0-&gt;b0}</text>
+<text class="term" x="24" y="318" xml:space="preserve">  {a0-&gt;b1, a1-&gt;b0}</text>
+<text class="term" x="24" y="340" xml:space="preserve">  {}</text>
+<rect class="capbg" x="0" y="600" width="1280" height="106"/>
+<text class="cap" x="24" y="632">A relation between A and B is a subset of A times B, and the engine holds whole families of such relations as one</text>
+<text class="cap" x="24" y="658">decision diagram. Here: the full power set, the families with exactly k pairs checked against binomial coefficients,</text>
+<text class="cap" x="24" y="684">and an explicit family that round-trips.</text>
+</g>
+<g id="s2" class="scene">
+<text class="title" x="24" y="30">Scene 3 of 14 · set-algebra</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py set-algebra</text>
+<text class="term" x="24" y="98" xml:space="preserve">including a0-&gt;b0: 8</text>
+<text class="term" x="24" y="120" xml:space="preserve">excluding a0-&gt;b0: 8</text>
+<text class="term" x="24" y="142" xml:space="preserve">union: 16</text>
+<text class="term" x="24" y="164" xml:space="preserve">intersection: 0</text>
+<text class="term" x="24" y="186" xml:space="preserve">difference all - including: 8</text>
+<text class="term" x="24" y="208" xml:space="preserve">exactly-2 minus those including a0-&gt;b0: 3</text>
+<text class="term" x="24" y="230" xml:space="preserve">empty family is falsy: True</text>
+<rect class="capbg" x="0" y="626" width="1280" height="80"/>
+<text class="cap" x="24" y="658">Families support set algebra: restrict to relations that include or exclude a pair, then take unions, intersections,</text>
+<text class="cap" x="24" y="684">and differences. Each result is again a family, and each count is exact.</text>
+</g>
+<g id="s3" class="scene">
+<text class="title" x="24" y="30">Scene 4 of 14 · structured-families</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py structured-families</text>
+<text class="term" x="24" y="98" xml:space="preserve">total functions 3 -&gt; 3: 27  (oracle 3^3 = 27)</text>
+<text class="term" x="24" y="120" xml:space="preserve">bijections 3 &lt;-&gt; 3: 6  (oracle 3! = 6)</text>
+<text class="term" x="24" y="142" xml:space="preserve">  {0-&gt;0, 1-&gt;1, 2-&gt;2}</text>
+<text class="term" x="24" y="164" xml:space="preserve">  {0-&gt;0, 1-&gt;2, 2-&gt;1}</text>
+<text class="term" x="24" y="186" xml:space="preserve">  {0-&gt;1, 1-&gt;0, 2-&gt;2}</text>
+<text class="term" x="24" y="208" xml:space="preserve">  {0-&gt;1, 1-&gt;2, 2-&gt;0}</text>
+<text class="term" x="24" y="230" xml:space="preserve">  {0-&gt;2, 1-&gt;0, 2-&gt;1}</text>
+<text class="term" x="24" y="252" xml:space="preserve">  {0-&gt;2, 1-&gt;1, 2-&gt;0}</text>
+<text class="term" x="24" y="274" xml:space="preserve">every bijection is a function: True</text>
+<text class="term" x="24" y="296" xml:space="preserve">bijections 2 &lt;-&gt; 3: 0</text>
+<rect class="capbg" x="0" y="626" width="1280" height="80"/>
+<text class="cap" x="24" y="658">Two structured constructors exist: all total functions and all bijections between two carriers. Counts match the</text>
+<text class="cap" x="24" y="684">closed forms, every bijection is a function, and unequal carriers have no bijections.</text>
+</g>
+<g id="s4" class="scene">
+<text class="title" x="24" y="30">Scene 5 of 14 · counting</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py counting</text>
+<text class="term" x="24" y="98" xml:space="preserve">all relations on 8 x 8: 18446744073709551616  (oracle 2^64 = 18446744073709551616)</text>
+<text class="term" x="24" y="120" xml:space="preserve">len() refuses the same family: OverflowError; count() is exact</text>
+<text class="term" x="24" y="142" xml:space="preserve">total functions 10 -&gt; 10: 10000000000  (oracle 10^10 = 10000000000)</text>
+<text class="term" x="24" y="164" xml:space="preserve">bijections 16 &lt;-&gt; 16: 20922789888000  (oracle 16! = 20922789888000)</text>
+<text class="term" x="24" y="186" xml:space="preserve">no member of these families was enumerated</text>
+<rect class="capbg" x="0" y="600" width="1280" height="106"/>
+<text class="cap" x="24" y="632">Counting never enumerates members. Two to the sixty-fourth relations, ten billion functions, and sixteen factorial</text>
+<text class="cap" x="24" y="658">bijections are each counted exactly from the diagram. These sizes are inside the measured win zone; the findings</text>
+<text class="cap" x="24" y="684">document records where it ends.</text>
+</g>
+<g id="s5" class="scene">
+<text class="title" x="24" y="30">Scene 6 of 14 · universe-guard</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py universe-guard</text>
+<text class="term" x="24" y="98" xml:space="preserve">2 x 2 universe: 16 relations</text>
+<text class="term" x="24" y="120" xml:space="preserve">3 x 3 universe replaces the backend universe: 512 relations</text>
+<text class="term" x="24" y="142" xml:space="preserve">stale 2 x 2 family refuses to answer: RuntimeError: backend universe is inactive</text>
+<rect class="capbg" x="0" y="626" width="1280" height="80"/>
+<text class="cap" x="24" y="658">The backend keeps one process-global universe. Building a second universe would silently corrupt older families, so</text>
+<text class="cap" x="24" y="684">the engine invalidates them instead: a stale family raises rather than reporting a plausible wrong count.</text>
+</g>
+<g id="s6" class="scene">
+<text class="title" x="24" y="30">Scene 7 of 14 · workspace</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py workspace</text>
+<text class="term" x="24" y="98" xml:space="preserve">signatures: [&#x27;R&#x27;, &#x27;S&#x27;]</text>
+<text class="term" x="24" y="120" xml:space="preserve">workspace atoms: 8 (R: 4, S: 4)</text>
+<text class="term" x="24" y="142" xml:space="preserve">possible R relations: 16; empty R family: 0</text>
+<text class="term" x="24" y="164" xml:space="preserve">R relations: 16, S relations: 16</text>
+<text class="term" x="24" y="186" xml:space="preserve">R functions: 4, S bijections: 2</text>
+<text class="term" x="24" y="208" xml:space="preserve">R still valid after using S: 4</text>
+<text class="term" x="24" y="230" xml:space="preserve">declaring after compile rejected: RuntimeError: workspace is already compiled</text>
+<text class="term" x="24" y="252" xml:space="preserve">explicit interleaved atom order, same semantics: 4 functions, 2 bijections</text>
+<rect class="capbg" x="0" y="626" width="1280" height="80"/>
+<text class="cap" x="24" y="658">A workspace compiles several typed relation signatures into one shared universe, so their families stay valid</text>
+<text class="cap" x="24" y="684">together. It freezes on compile, and accepts an explicit atom order, which changes cost but not meaning.</text>
+</g>
+<g id="s7" class="scene">
+<text class="title" x="24" y="30">Scene 8 of 14 · product</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py product</text>
+<text class="term" x="24" y="98" xml:space="preserve">functions R: 8916100448256</text>
+<text class="term" x="24" y="120" xml:space="preserve">joint choices (R, S): 79496847203390844133441536</text>
+<text class="term" x="24" y="142" xml:space="preserve">oracle 12^24:         79496847203390844133441536</text>
+<text class="term" x="24" y="164" xml:space="preserve">small joint family decodes per signature (4 members):</text>
+<text class="term" x="24" y="186" xml:space="preserve">  P={0-&gt;x} Q={x-&gt;True}</text>
+<text class="term" x="24" y="208" xml:space="preserve">  P={0-&gt;x} Q={}</text>
+<text class="term" x="24" y="230" xml:space="preserve">  P={1-&gt;x} Q={x-&gt;True}</text>
+<text class="term" x="24" y="252" xml:space="preserve">  P={1-&gt;x} Q={}</text>
+<rect class="capbg" x="0" y="626" width="1280" height="80"/>
+<text class="cap" x="24" y="658">Families on different signatures combine into a joint family: every pair of choices. Twelve to the twenty-fourth pairs</text>
+<text class="cap" x="24" y="684">of functions are formed and counted directly, and a small joint family decodes back into one relation per signature.</text>
+</g>
+<g id="s8" class="scene">
+<text class="title" x="24" y="30">Scene 9 of 14 · projection</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py projection</text>
+<text class="term" x="24" y="98" xml:space="preserve">joint (R function, any S): 64</text>
+<text class="term" x="24" y="120" xml:space="preserve">project to R: 4  (equals the R factor: True)</text>
+<text class="term" x="24" y="142" xml:space="preserve">correlated joint family: 3 members</text>
+<text class="term" x="24" y="164" xml:space="preserve">exists-S projection to R: [&#x27;{0-&gt;x}&#x27;, &#x27;{1-&gt;y}&#x27;]</text>
+<text class="term" x="24" y="186" xml:space="preserve">exists-R projection to S: [&#x27;{x-&gt;True}&#x27;, &#x27;{y-&gt;False}&#x27;]</text>
+<rect class="capbg" x="0" y="626" width="1280" height="80"/>
+<text class="cap" x="24" y="658">Projection is exact existential elimination: forget every atom outside one signature and merge duplicates. It recovers</text>
+<text class="cap" x="24" y="684">a factor of a product, and on a correlated family it keeps exactly the relations that have some partner.</text>
+</g>
+<g id="s9" class="scene">
+<text class="title" x="24" y="30">Scene 10 of 14 · composition</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py composition</text>
+<text class="term" x="24" y="98" xml:space="preserve">source pairs (R function, any S): 64</text>
+<text class="term" x="24" y="120" xml:space="preserve">distinct compositions S after R: 16</text>
+<text class="term" x="24" y="142" xml:space="preserve">brute-force oracle agrees: True</text>
+<text class="term" x="24" y="164" xml:space="preserve">two witnesses, one target pair: [&#x27;{a0-&gt;c0}&#x27;]</text>
+<text class="term" x="24" y="186" xml:space="preserve">no witness, empty relation: [&#x27;{}&#x27;]</text>
+<rect class="capbg" x="0" y="600" width="1280" height="106"/>
+<text class="cap" x="24" y="632">Composition works on families: the set of all S after R, for R and S drawn from two families. The result is checked</text>
+<text class="cap" x="24" y="658">against a brute-force oracle that composes every pair; several witnesses give one target pair, and no witness gives</text>
+<text class="cap" x="24" y="684">the empty relation.</text>
+</g>
+<g id="s10" class="scene">
+<text class="title" x="24" y="30">Scene 11 of 14 · constructors</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py constructors</text>
+<text class="term" x="24" y="98" xml:space="preserve">filter constructor (R9):        27</text>
+<text class="term" x="24" y="120" xml:space="preserve">graft constructor (R11):        27</text>
+<text class="term" x="24" y="142" xml:space="preserve">row-elimination constructor (R12): 27</text>
+<text class="term" x="24" y="164" xml:space="preserve">all three are the same family: True</text>
+<text class="term" x="24" y="186" xml:space="preserve">compose() default equals row elimination: True</text>
+<rect class="capbg" x="0" y="600" width="1280" height="106"/>
+<text class="cap" x="24" y="632">Three exact composition constructors are kept: the original filter, deterministic grafting, and grafting with early</text>
+<text class="cap" x="24" y="658">row elimination. They build the same family. Row elimination is the default; the other two remain as research</text>
+<text class="cap" x="24" y="684">controls.</text>
+</g>
+<g id="s11" class="scene">
+<text class="title" x="24" y="30">Scene 12 of 14 · family-oracles</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py family-oracles</text>
+<text class="term" x="24" y="98" xml:space="preserve">functions after functions, n=6: 2176782336 source pairs</text>
+<text class="term" x="24" y="120" xml:space="preserve">  distinct compositions: 46656  (oracle 6^6 = 46656)</text>
+<text class="term" x="24" y="142" xml:space="preserve">  equal to independently built T functions: True</text>
+<text class="term" x="24" y="164" xml:space="preserve">bijections after bijections, n=6: 518400 source pairs</text>
+<text class="term" x="24" y="186" xml:space="preserve">  distinct compositions: 720  (oracle 6! = 720)</text>
+<text class="term" x="24" y="208" xml:space="preserve">  equal to independently built T bijections: True</text>
+<rect class="capbg" x="0" y="600" width="1280" height="106"/>
+<text class="cap" x="24" y="632">Beyond brute force, results are checked by family equality against an independently built target. At n equals six, two</text>
+<text class="cap" x="24" y="658">billion pairs of functions compose to exactly the function family, and half a million pairs of bijections to exactly</text>
+<text class="cap" x="24" y="684">the bijections.</text>
+</g>
+<g id="s12" class="scene">
+<text class="title" x="24" y="30">Scene 13 of 14 · typing-bounds</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py typing-bounds</text>
+<text class="term" x="24" y="98" xml:space="preserve">look-alike middle carrier rejected: ValueError: composition middle carriers must be the same ambient carrier</text>
+<text class="term" x="24" y="120" xml:space="preserve">product over one signature twice rejected: ValueError: joint product requires disjoint relation signatures</text>
+<text class="term" x="24" y="142" xml:space="preserve">algebra across universes rejected: ValueError: relation families belong to different universes</text>
+<rect class="capbg" x="0" y="626" width="1280" height="80"/>
+<text class="cap" x="24" y="658">The engine is strict about what it will combine. A look-alike middle carrier is not the same carrier, a product needs</text>
+<text class="cap" x="24" y="684">distinct signatures, and families from different universes do not mix. These errors mark the edge of the product.</text>
+</g>
+<g id="s13" class="scene">
+<text class="title" x="24" y="30">Scene 14 of 14 · measurement</text>
+<text class="cmd" x="24" y="76" xml:space="preserve">$ python demo/scenes.py measurement</text>
+<text class="term" x="24" y="98" xml:space="preserve">measurement name: count_functions</text>
+<text class="term" x="24" y="120" xml:space="preserve">result: 256</text>
+<text class="term" x="24" y="142" xml:space="preserve">metadata: {&#x27;n&#x27;: 4, &#x27;seed&#x27;: None}</text>
+<text class="term" x="24" y="164" xml:space="preserve">environment fields recorded with every row: [&#x27;cpu_seconds&#x27;, &#x27;graphillion&#x27;, &#x27;peak_rss_kib&#x27;, &#x27;platform&#x27;, &#x27;python&#x27;, &#x27;wall_seconds&#x27;]</text>
+<text class="term" x="24" y="186" xml:space="preserve">timings and memory are non-negative: True</text>
+<text class="term" x="24" y="208" xml:space="preserve">one JSON object per row: [&#x27;cpu_seconds&#x27;, &#x27;graphillion&#x27;, &#x27;metadata&#x27;] ...</text>
+<text class="term" x="24" y="230" xml:space="preserve">JSONL file written with 2 rows</text>
+<rect class="capbg" x="0" y="600" width="1280" height="106"/>
+<text class="cap" x="24" y="632">Every experiment row is produced by one measurement helper that records the result with wall time, CPU time, peak</text>
+<text class="cap" x="24" y="658">memory, and the Python, platform, and Graphillion versions. That is the whole demonstrated surface: anything not shown</text>
+<text class="cap" x="24" y="684">in these scenes is not claimed.</text>
+</g>
+<rect class="prog" x="0" y="714" width="1280" height="6"/>
+</svg>

@@ -1,6 +1,6 @@
 {
   "schema": "searillion/indexical@1",
-  "note": "The one declared place for every 'current version' a finding depends on. To move to a new current version: edit `current`, run `python scripts/indexical.py sync-check`, merge, and let the indexical-rerun workflow append a ledger row. Recorded findings are never edited; the ledger only grows.",
+  "note": "The one declared place for every 'current version' a finding depends on. To move to a new current version: edit `current`, run `python scripts/indexical.py check`, merge, and let the indexical-rerun workflow append a ledger row. Recorded findings are never edited; the ledger only grows.",
   "current": {
     "python": "3.12",
     "graphillion": "2.1",

@@ -36,6 +36,7 @@ evidence or pretending all have full modern methodology records.
 
 ## Reading and contributing
 
+- [Consolidated findings, negative results, and limits](docs/FINDINGS.md)
 - [Lab-book protocol and required sections](labbook/PROTOCOL.md)
 - [Audit reconciliation: R1, global universe, missing M1 provenance](labbook/AUDIT-2026-11-04.md)
 - [Machine-readable experiment controls and outputs](experiments/)

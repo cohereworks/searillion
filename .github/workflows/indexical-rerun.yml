@@ -1,0 +1,153 @@
+name: indexical-rerun
+
+# Re-measures the recorded frontiers against the versions declared in
+# .cohere/indexical.json ("declared") and against the newest Python and
+# Graphillion available that day ("latest"). Each run yields one ledger row
+# per version set. Rows are appended, never overwritten.
+#
+# No pull_request trigger on purpose: this is the only workflow with a job
+# that can write to the repository, and it must never run for an untrusted
+# pull request.
+on:
+  schedule:
+    - cron: "17 5 3 * *"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Which version set to measure"
+        type: choice
+        options: [both, declared, latest]
+        default: both
+      record:
+        description: "Push a branch that appends the rows to the ledger (main only)"
+        type: boolean
+        default: true
+  push:
+    branches: [main, "claude/**"]
+    paths:
+      - ".cohere/indexical.json"
+      - "experiments/indexical_suite.py"
+      - ".github/workflows/indexical-rerun.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  plan:
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+    outputs:
+      runner: ${{ steps.plan.outputs.runner }}
+      matrix: ${{ steps.plan.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+      - id: plan
+        env:
+          TARGET: ${{ github.event_name == 'push' && 'declared' || inputs.target || 'both' }}
+        run: |
+          python3 scripts/indexical.py plan --target "$TARGET" > plan.json
+          cat plan.json
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json
+          plan = json.load(open("plan.json"))
+          print("runner=" + plan["runner"])
+          print("matrix=" + json.dumps(plan["matrix"]))
+          PY
+
+  rerun:
+    name: rerun (${{ matrix.target }})
+    needs: plan
+    runs-on: ${{ needs.plan.outputs.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    env:
+      INDEXICAL_RUNNER_LABEL: ${{ needs.plan.outputs.runner }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Install this version set
+        id: install
+        continue-on-error: true
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "${{ matrix.graphillion }}"
+          python -m pip install -e ".[dev]"
+          python -c "import graphillion"
+
+      - name: Measure
+        if: steps.install.outcome == 'success'
+        run: |
+          python experiments/indexical_suite.py \
+            --target "${{ matrix.target }}" \
+            --output "rows/row-${{ matrix.target }}.json"
+
+      - name: Record that the environment could not be built
+        if: steps.install.outcome != 'success'
+        run: |
+          echo "::warning title=Indexical drift::The ${{ matrix.target }} version set could not be installed; recording that as a ledger row."
+          python experiments/indexical_suite.py --install-failed \
+            --target "${{ matrix.target }}" \
+            --output "rows/row-${{ matrix.target }}.json"
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: indexical-row-${{ matrix.target }}
+          path: rows/
+          if-no-files-found: warn
+
+  record:
+    needs: rerun
+    if: ${{ always() && needs.rerun.result != 'cancelled' }}
+    runs-on: blacksmith-2vcpu-ubuntu-2404
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    env:
+      PUSH_BRANCH: ${{ github.ref == 'refs/heads/main' && (github.event_name != 'workflow_dispatch' || inputs.record) }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v6
+        with:
+          pattern: indexical-row-*
+          path: rows
+          merge-multiple: true
+
+      - name: Append rows and rebuild the generated findings section
+        run: |
+          ls rows/*.json
+          python3 scripts/indexical.py append rows/*.json
+          python3 scripts/indexical.py render
+          python3 scripts/indexical.py check
+          git diff --stat
+
+      - name: Push a branch carrying the appended ledger
+        if: env.PUSH_BRANCH == 'true'
+        run: |
+          branch="indexical/ledger-${GITHUB_RUN_ID}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add experiments/ledger/indexical.jsonl docs/FINDINGS.md
+          git commit -m "Indexical ledger: append rows from run ${GITHUB_RUN_ID}"
+          git push origin "$branch"
+          {
+            echo "### Ledger rows appended on branch \`$branch\`"
+            echo
+            echo "Open a pull request from that branch to merge the new rows:"
+            echo "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/compare/main...${branch}?expand=1"
+            echo
+            echo "Merge it before the next rerun; rows are chained, so two pending"
+            echo "branches cannot both be merged without re-appending one of them."
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Explain a dry run
+        if: env.PUSH_BRANCH != 'true'
+        run: |
+          echo "Dry run: rows were appended and rendered in this job only." >> "$GITHUB_STEP_SUMMARY"
+          echo "Download the indexical-row-* artifacts and run scripts/indexical.py append to record them." >> "$GITHUB_STEP_SUMMARY"

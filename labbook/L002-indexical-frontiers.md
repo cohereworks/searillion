@@ -153,3 +153,65 @@ python scripts/indexical.py check                                 # what CI runs
 - Guard tests: [`tests/test_indexical.py`](../tests/test_indexical.py).
 
 ## Corrections / addenda
+
+### 2026-12-10: method correction, 19 probes
+
+The method section above says "Probes (22)". The list that follows it is
+correct and has 19 probes (2 ordering, 3 function-build, 3 + 2 + 2
+row-elimination composition, 2 delayed-graft, 1 single-edge, 4 node
+traces). The count was a writing error made before the first run; the
+suite was not changed.
+
+### 2026-12-10: ledger row 1, local container
+
+First row, recorded 2026-12-10T21:09:39Z on the development container:
+Python 3.10.20, Graphillion 2.1, Linux 6.18.44 x86-64, Intel Xeon
+2.10 GHz, 4 cores, 15.7 GiB. Origin `local`: this is **not** a CI row and
+the host was shared with unrelated workloads during the run.
+
+| Probe | Classification | Key time (s) | Peak RSS (KiB) | Exactness |
+| --- | --- | ---: | ---: | --- |
+| function-order as-is n=10 | completed | 0.139 build | 26,680 | count = 10^10 |
+| function-order greedy n=10 | completed | 4.861 build | 693,680 | count = 10^10 |
+| function-build n=16 | completed | 16.153 build | 471,576 | count = 16^16 |
+| function-build n=18 | completed | 24.855 build | 2,147,836 | count = 18^18 |
+| function-build n=19 | resource_bound | – | – | – |
+| compose-functions n=8 | completed | 4.234 constraint | 400,264 | family equality |
+| compose-functions n=9 | completed | 20.242 constraint | 1,499,368 | family equality |
+| compose-functions n=10 | resource_bound at row 4/10 | – | 1,520,760 | – |
+| compose-bijections n=8 | completed | 10.983 constraint | 805,768 | family equality |
+| compose-bijections n=9 | resource_bound at row 4/9 | – | 1,561,400 | – |
+| compose-unrestricted n=4 | completed | 2.316 constraint | 213,936 | family equality |
+| compose-unrestricted n=5 | resource_bound at row 1/5 | – | 121,924 | – |
+| delayed-graft functions n=5 | completed | 2.282 constraint | 217,312 | family equality |
+| delayed-graft functions n=6 | resource_bound | – | 24,520 | – |
+| compose-single-edge n=12 | completed | 0.286 constraint | 37,872 | family equality |
+| bijection node trace n=5 | completed | 0.039 constraint | 28,024 | family equality; formula matches |
+| bijection node trace n=6 | completed | 0.212 constraint | 48,972 | family equality; formula matches |
+| bijection node trace n=7 | completed | 1.954 constraint | 210,804 | family equality; formula matches |
+| bijection node trace n=8 | completed | 11.629 constraint | 810,284 | family equality; formula matches |
+
+Row-boundary nodes at n=8: 9,216, 29,696, 58,368, 72,704, 58,368,
+29,696, 9,216, 2,048, identical to R17.
+
+**Against the hypotheses, for this row only:**
+
+- **H1 held.** All 14 completed probes passed their exact oracle or
+  closed-form count; all four node traces match the formula at every
+  checkpoint. Graphillion was the same version (2.1) as in R17, so this
+  says nothing yet about a different Graphillion.
+- **H2 held.** All five frontier pairs are where the R-series put them.
+  The margins shrank: function build n=18 used 24.9 s of 30 s and
+  composition of total functions n=9 used 20.2 s (12.4 s in R13).
+- **H3: one prediction missed, no falsifier triggered.** Bijections at
+  n=8 stayed slower than total functions at n=8 (10.98 s versus 4.23 s).
+  The ordering contrast was 35× (4.861 s ÷ 0.139 s), **not** the "above
+  two orders of magnitude" predicted from R2's 131×; it stayed above the
+  10× falsifier. The as-is probe was the first process of the suite and
+  took 0.139 s against 0.0235 s in R2, so the smaller ratio comes mostly from a
+  slower fast case, not from a faster greedy build.
+- **Do not read the times as hardware speed.** Function build n=16 took
+  16.2 s here against 3.60 s in R3, while n=18 took 24.9 s against
+  19.3 s. A 4.5× slowdown at n=16 next to a 1.3× slowdown at n=18 is not
+  a property of the CPU; it is contention on a shared host during one
+  run. This is the "one run per environment" limit, observed.

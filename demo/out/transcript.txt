@@ -1,0 +1,280 @@
+Searillion 0.1.0-rc.1: finite relation families over ZDDs, the full implemented feature set
+===========================================================================================
+
+## Scene 1: carriers
+
+NARRATION: Everything starts from finite carriers: named, ordered sets of distinct
+elements. A carrier with a repeated element is rejected, because relation atoms are
+indexed by element.
+
+$ python demo/scenes.py carriers
+Carrier A with elements ['a0', 'a1', 'a2']
+duplicate elements rejected: ValueError: carrier elements must be unique
+
+defended by:
+  tests/test_feature_set.py::test_carrier_preserves_name_and_element_order
+  tests/test_relation.py::test_duplicate_carrier_elements_rejected
+
+## Scene 2: relation-families
+
+NARRATION: A relation between A and B is a subset of A times B, and the engine holds
+whole families of such relations as one decision diagram. Here: the full power set, the
+families with exactly k pairs checked against binomial coefficients, and an explicit
+family that round-trips.
+
+$ python demo/scenes.py relation-families
+atoms in A x B: 4
+all relations (the power set of A x B): 16  (2^atoms = 16)
+empty family: 0 relations; len() works on small families: 6
+relations with exactly 0 pairs: 1  (binomial oracle 1)
+relations with exactly 1 pairs: 4  (binomial oracle 4)
+relations with exactly 2 pairs: 6  (binomial oracle 6)
+relations with exactly 3 pairs: 4  (binomial oracle 4)
+relations with exactly 4 pairs: 1  (binomial oracle 1)
+explicit family round trip:
+  {a0->b0}
+  {a0->b1, a1->b0}
+  {}
+
+defended by:
+  tests/test_relation.py::test_all_relations_matches_power_set
+  tests/test_relation.py::test_exact_cardinality_family
+  tests/test_relation.py::test_explicit_round_trip
+  tests/test_feature_set.py::test_empty_family_and_small_len_on_universe_and_signature
+
+## Scene 3: set-algebra
+
+NARRATION: Families support set algebra: restrict to relations that include or exclude a
+pair, then take unions, intersections, and differences. Each result is again a family,
+and each count is exact.
+
+$ python demo/scenes.py set-algebra
+including a0->b0: 8
+excluding a0->b0: 8
+union: 16
+intersection: 0
+difference all - including: 8
+exactly-2 minus those including a0->b0: 3
+empty family is falsy: True
+
+defended by:
+  tests/test_relation.py::test_include_exclude_pair
+  tests/test_feature_set.py::test_family_difference_and_truthiness
+
+## Scene 4: structured-families
+
+NARRATION: Two structured constructors exist: all total functions and all bijections
+between two carriers. Counts match the closed forms, every bijection is a function, and
+unequal carriers have no bijections.
+
+$ python demo/scenes.py structured-families
+total functions 3 -> 3: 27  (oracle 3^3 = 27)
+bijections 3 <-> 3: 6  (oracle 3! = 6)
+  {0->0, 1->1, 2->2}
+  {0->0, 1->2, 2->1}
+  {0->1, 1->0, 2->2}
+  {0->1, 1->2, 2->0}
+  {0->2, 1->0, 2->1}
+  {0->2, 1->1, 2->0}
+every bijection is a function: True
+bijections 2 <-> 3: 0
+
+defended by:
+  tests/test_structured_relations.py::test_function_family_count
+  tests/test_structured_relations.py::test_function_family_members_are_total_single_valued
+  tests/test_structured_relations.py::test_bijection_family_count
+  tests/test_structured_relations.py::test_bijection_members_are_one_to_one_and_onto
+  tests/test_structured_relations.py::test_bijections_empty_for_unequal_carriers
+  tests/test_feature_set.py::test_bijections_are_a_subfamily_of_functions
+
+## Scene 5: counting
+
+NARRATION: Counting never enumerates members. Two to the sixty-fourth relations, ten
+billion functions, and sixteen factorial bijections are each counted exactly from the
+diagram. These sizes are inside the measured win zone; the findings document records
+where it ends.
+
+$ python demo/scenes.py counting
+all relations on 8 x 8: 18446744073709551616  (oracle 2^64 = 18446744073709551616)
+len() refuses the same family: OverflowError; count() is exact
+total functions 10 -> 10: 10000000000  (oracle 10^10 = 10000000000)
+bijections 16 <-> 16: 20922789888000  (oracle 16! = 20922789888000)
+no member of these families was enumerated
+
+defended by:
+  tests/test_relation.py::test_exact_count_exceeds_python_len_limit
+  tests/test_feature_set.py::test_large_structured_counts_match_closed_forms_without_enumeration
+
+## Scene 6: universe-guard
+
+NARRATION: The backend keeps one process-global universe. Building a second universe
+would silently corrupt older families, so the engine invalidates them instead: a stale
+family raises rather than reporting a plausible wrong count.
+
+$ python demo/scenes.py universe-guard
+2 x 2 universe: 16 relations
+3 x 3 universe replaces the backend universe: 512 relations
+stale 2 x 2 family refuses to answer: RuntimeError: backend universe is inactive
+
+defended by:
+  tests/test_relation.py::test_second_larger_universe_cannot_make_2x2_report_3x3_cardinality
+  tests/test_relation.py::test_stale_family_rejected_after_new_global_universe
+  tests/test_relation.py::test_stale_universe_cannot_construct_new_family
+
+## Scene 7: workspace
+
+NARRATION: A workspace compiles several typed relation signatures into one shared
+universe, so their families stay valid together. It freezes on compile, and accepts an
+explicit atom order, which changes cost but not meaning.
+
+$ python demo/scenes.py workspace
+signatures: ['R', 'S']
+workspace atoms: 8 (R: 4, S: 4)
+possible R relations: 16; empty R family: 0
+R relations: 16, S relations: 16
+R functions: 4, S bijections: 2
+R still valid after using S: 4
+declaring after compile rejected: RuntimeError: workspace is already compiled
+explicit interleaved atom order, same semantics: 4 functions, 2 bijections
+
+defended by:
+  tests/test_workspace.py::test_multiple_signatures_remain_live_together
+  tests/test_workspace.py::test_signature_all_is_restricted_to_its_atom_slice
+  tests/test_workspace.py::test_bijections_are_local_to_signature
+  tests/test_workspace.py::test_workspace_is_frozen_after_compile
+  tests/test_workspace.py::test_explicit_atom_order_preserves_workspace_semantics
+  tests/test_feature_set.py::test_empty_family_and_small_len_on_universe_and_signature
+
+## Scene 8: product
+
+NARRATION: Families on different signatures combine into a joint family: every pair of
+choices. Twelve to the twenty-fourth pairs of functions are formed and counted directly,
+and a small joint family decodes back into one relation per signature.
+
+$ python demo/scenes.py product
+functions R: 8916100448256
+joint choices (R, S): 79496847203390844133441536
+oracle 12^24:         79496847203390844133441536
+small joint family decodes per signature (4 members):
+  P={0->x} Q={x->True}
+  P={0->x} Q={}
+  P={1->x} Q={x->True}
+  P={1->x} Q={}
+
+defended by:
+  tests/test_workspace.py::test_joint_product_counts_cartesian_relation_choices
+  tests/test_workspace.py::test_joint_product_decodes_back_to_each_signature
+  tests/test_feature_set.py::test_joint_product_count_exceeds_any_enumerable_size
+
+## Scene 9: projection
+
+NARRATION: Projection is exact existential elimination: forget every atom outside one
+signature and merge duplicates. It recovers a factor of a product, and on a correlated
+family it keeps exactly the relations that have some partner.
+
+$ python demo/scenes.py projection
+joint (R function, any S): 64
+project to R: 4  (equals the R factor: True)
+correlated joint family: 3 members
+exists-S projection to R: ['{0->x}', '{1->y}']
+exists-R projection to S: ['{x->True}', '{y->False}']
+
+defended by:
+  tests/test_workspace.py::test_project_joint_product_recovers_factor_family
+  tests/test_workspace.py::test_projection_is_existential_and_deduplicates_correlated_choices
+
+## Scene 10: composition
+
+NARRATION: Composition works on families: the set of all S after R, for R and S drawn
+from two families. The result is checked against a brute-force oracle that composes
+every pair; several witnesses give one target pair, and no witness gives the empty
+relation.
+
+$ python demo/scenes.py composition
+source pairs (R function, any S): 64
+distinct compositions S after R: 16
+brute-force oracle agrees: True
+two witnesses, one target pair: ['{a0->c0}']
+no witness, empty relation: ['{}']
+
+defended by:
+  tests/test_workspace.py::test_compose_relation_families_matches_extensional_oracle
+  tests/test_workspace.py::test_compose_multiple_middle_witnesses_produce_one_target_atom
+  tests/test_workspace.py::test_compose_no_witness_produces_empty_relation
+  tests/test_workspace.py::test_compose_deduplicates_equal_results_from_different_source_pairs
+
+## Scene 11: constructors
+
+NARRATION: Three exact composition constructors are kept: the original filter,
+deterministic grafting, and grafting with early row elimination. They build the same
+family. Row elimination is the default; the other two remain as research controls.
+
+$ python demo/scenes.py constructors
+filter constructor (R9):        27
+graft constructor (R11):        27
+row-elimination constructor (R12): 27
+all three are the same family: True
+compose() default equals row elimination: True
+
+defended by:
+  tests/test_feature_set.py::test_all_composition_constructors_and_default_build_the_same_family
+  tests/test_workspace.py::test_graft_composition_matches_filter_composition_and_oracle
+  tests/test_workspace.py::test_row_elimination_preserves_shared_s_and_cross_row_r_correlations
+  tests/test_workspace.py::test_public_compose_selects_row_elimination_not_legacy_graft
+
+## Scene 12: family-oracles
+
+NARRATION: Beyond brute force, results are checked by family equality against an
+independently built target. At n equals six, two billion pairs of functions compose to
+exactly the function family, and half a million pairs of bijections to exactly the
+bijections.
+
+$ python demo/scenes.py family-oracles
+functions after functions, n=6: 2176782336 source pairs
+  distinct compositions: 46656  (oracle 6^6 = 46656)
+  equal to independently built T functions: True
+bijections after bijections, n=6: 518400 source pairs
+  distinct compositions: 720  (oracle 6! = 720)
+  equal to independently built T bijections: True
+
+defended by:
+  tests/test_feature_set.py::test_composition_family_equality_oracles_at_n6
+  tests/test_workspace.py::test_row_elimination_total_functions_equal_independent_target_constructor
+  tests/test_workspace.py::test_compose_bijection_families_equals_independent_bijections
+
+## Scene 13: typing-bounds
+
+NARRATION: The engine is strict about what it will combine. A look-alike middle carrier
+is not the same carrier, a product needs distinct signatures, and families from
+different universes do not mix. These errors mark the edge of the product.
+
+$ python demo/scenes.py typing-bounds
+look-alike middle carrier rejected: ValueError: composition middle carriers must be the same ambient carrier
+product over one signature twice rejected: ValueError: joint product requires disjoint relation signatures
+algebra across universes rejected: ValueError: relation families belong to different universes
+
+defended by:
+  tests/test_workspace.py::test_compose_requires_same_middle_ambient_carrier
+  tests/test_feature_set.py::test_product_rejects_the_same_signature_twice_with_reason
+  tests/test_relation.py::test_cross_universe_algebra_rejected
+
+## Scene 14: measurement
+
+NARRATION: Every experiment row is produced by one measurement helper that records the
+result with wall time, CPU time, peak memory, and the Python, platform, and Graphillion
+versions. That is the whole demonstrated surface: anything not shown in these scenes is
+not claimed.
+
+$ python demo/scenes.py measurement
+measurement name: count_functions
+result: 256
+metadata: {'n': 4, 'seed': None}
+environment fields recorded with every row: ['cpu_seconds', 'graphillion', 'peak_rss_kib', 'platform', 'python', 'wall_seconds']
+timings and memory are non-negative: True
+one JSON object per row: ['cpu_seconds', 'graphillion', 'metadata'] ...
+JSONL file written with 2 rows
+
+defended by:
+  tests/test_measurement.py::test_measurement_records_result
+  tests/test_feature_set.py::test_measurement_rows_serialize_to_jsonl
+  tests/test_composition_benchmark.py::test_mixed_family_benchmark_records_exact_oracle_and_row_nodes
