@@ -36,9 +36,18 @@ def load() -> dict:
     return json.loads(STORYBOARD.read_text(encoding="utf-8"))
 
 
-def scene_seconds(scene: dict) -> float:
+def scene_tenths(scene: dict) -> int:
+    """Scene length in tenths of a second, as an integer.
+
+    Integer arithmetic keeps the artifacts byte-identical across Python
+    versions (float `sum` changed its rounding in Python 3.12).
+    """
     words = len(scene["narration"].split())
-    return round(max(MIN_SCENE_SECONDS, words / WORDS_PER_SECOND + 1.5), 1)
+    return max(int(MIN_SCENE_SECONDS * 10), round(words * 10 / WORDS_PER_SECOND) + 15)
+
+
+def scene_seconds(scene: dict) -> float:
+    return scene_tenths(scene) / 10
 
 
 def display_command(scene: dict) -> str:
@@ -107,16 +116,16 @@ def render_cast(board: dict, results) -> str:
         "version": 2, "width": width, "height": height,
         "title": board["title"], "env": {"TERM": "xterm-256color", "SHELL": "/bin/sh"},
     }
-    events, clock = [], 0.0
+    events, tenths = [], 0
     for scene, _code, stdout in results:
-        duration = scene_seconds(scene)
+        clock = tenths / 10
         events.append([round(clock, 3), "o", "\u001b[2J\u001b[H"])
         caption = "\r\n".join("# " + line for line in textwrap.wrap(scene["narration"], 100))
         events.append([round(clock + 0.1, 3), "o", f"\u001b[36m{caption}\u001b[0m\r\n\r\n"])
         events.append([round(clock + 0.6, 3), "o", f"$ {display_command(scene)}\r\n"])
         events.append([round(clock + 1.2, 3), "o", stdout.replace("\n", "\r\n")])
-        clock += duration
-    events.append([round(clock, 3), "o", "\r\n"])
+        tenths += scene_tenths(scene)
+    events.append([tenths / 10, "o", "\r\n"])
     lines = [json.dumps(header, sort_keys=True)]
     lines.extend(json.dumps(event, ensure_ascii=True) for event in events)
     return "\n".join(lines) + "\n"
@@ -125,8 +134,9 @@ def render_cast(board: dict, results) -> str:
 def render_svg(board: dict, results) -> str:
     """A looping animation: one terminal frame per scene, narration as caption."""
     width, height = 1280, 720
-    durations = [scene_seconds(scene) for scene, _c, _o in results]
-    total = sum(durations)
+    durations = [scene_tenths(scene) for scene, _c, _o in results]
+    total_tenths = sum(durations)
+    total = total_tenths / 10
     css = [
         "svg{font-family:'DejaVu Sans Mono','Menlo','Consolas',monospace}",
         ".bg{fill:#0f1419}.bar{fill:#1c2530}.term{fill:#e6e1cf;font-size:15px}",
@@ -137,10 +147,10 @@ def render_svg(board: dict, results) -> str:
         f"animation:prog {total}s linear infinite}}",
         "@keyframes prog{from{transform:scaleX(0)}to{transform:scaleX(1)}}",
     ]
-    body, start = [], 0.0
+    body, start = [], 0
     for index, ((scene, _code, stdout), duration) in enumerate(zip(results, durations)):
-        p0 = 100 * start / total
-        p1 = 100 * (start + duration) / total
+        p0 = 100 * start / total_tenths
+        p1 = 100 * (start + duration) / total_tenths
         eps = 0.01
         frames = []
         if p0 > 0:
@@ -230,7 +240,7 @@ def main(argv: list[str]) -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     for name, text in built.items():
         (OUT / name).write_text(text, encoding="utf-8")
-    seconds = sum(scene_seconds(scene) for scene, _c, _o in results)
+    seconds = sum(scene_tenths(scene) for scene, _c, _o in results) / 10
     print(f"demo: {len(results)} scenes replayed, expect matched; "
           f"wrote {', '.join(sorted(built))} ({seconds:.0f} s of narration)")
     return 0
